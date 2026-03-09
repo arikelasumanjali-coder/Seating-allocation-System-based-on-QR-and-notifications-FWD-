@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seating Allocation with QR and Smart Notifications</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    color:#333;
+}
+
+/* HEADER */
+header{
+    background:linear-gradient(135deg,#111827,#1f2937);
+    color:white;
+    padding:70px 20px;
+    text-align:center;
+}
+
+header h1{
+    font-size:36px;
+}
+
+header p{
+    margin-top:10px;
+    color:#facc15;
+    font-size:18px;
+}
+
+/* NAVBAR */
+nav{
+    background:white;
+    padding:15px;
+    text-align:center;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+nav a{
+    margin:0 20px;
+    text-decoration:none;
+    font-weight:600;
+    color:#111827;
+    transition:0.3s;
+    cursor:pointer;
+}
+
+nav a:hover{
+    color:#facc15;
+}
+
+/* SECTIONS */
+section{
+    padding:70px 20px;
+    max-width:1100px;
+    margin:auto;
+}
+
+section h2{
+    text-align:center;
+    margin-bottom:40px;
+    font-size:28px;
+    color:#111827;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.05);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+}
+
+/* LOGIN MODAL */
+#loginModal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.6);
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    background:white;
+    padding:30px;
+    width:300px;
+    border-radius:10px;
+}
+
+.login-box input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button{
+    padding:10px 20px;
+    background:#111827;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#facc15;
+    color:black;
+}
+
+/* DASHBOARD */
+#dashboard{
+    display:none;
+    padding:60px 20px;
+    text-align:center;
+}
+
+#qrcode{
+    margin-top:20px;
+}
+
+.logout-btn{w
+    margin-top:20px;
+}
+
+/* FOOTER */
+footer{
+    background:#111827;
+    color:white;
+    text-align:center;
+    padding:20px;
+    margin-top:50px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Seating Allocation System</h1>
+    <p>With QR Code & Smart Notifications</p>
+</header>
+
+<nav>
+    <a href="#about">About</a>
+    <a href="#features">Features</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#contact">Contact</a>
+    <a onclick="openLogin()">Student Login</a>
+</nav>
+
+<section id="about">
+    <h2>About The Project</h2>
+    <div class="card">
+        This system automates exam seating allocation in educational institutions.
+        It reduces manual work, prevents malpractice, and ensures secure verification
+        using QR-based hall tickets.
+    </div>
+</section>
+
+<section id="features">
+    <h2>Core Features</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>Admin Management</h3>
+            Manage students, rooms and exam schedules easily.
+        </div>
+        <div class="card">
+            <h3>Automated Seating</h3>
+            System generates fair seating allocation automatically.
+        </div>
+        <div class="card">
+            <h3>QR Verification</h3>
+            Each student gets a QR code for secure verification.
+        </div>
+        <div class="card">
+            <h3>Smart Notifications</h3>
+            Students receive instant updates about exams.
+        </div>
+    </div>
+</section>
+
+<section id="workflow">
+    <h2>How It Works</h2>
+    <div class="card">
+        1. Admin uploads student and exam data.<br><br>
+        2. System processes room capacity rules.<br><br>
+        3. Seating plan generated automatically.<br><br>
+        4. QR codes issued for each student.<br><br>
+        5. Invigilators scan QR for verification.
+    </div>
+</section>
+
+<section id="contact">
+    <h2>Project Information</h2>
+    <div class="card">
+        Presented By: Arikela Sumanjali<br>
+        ID: 2520090190<br>
+        Cluster: 2<br>
+        Section: 6
+    </div>
+</section>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal">
+    <div class="login-box">
+        <h3>Student Login</h3>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+    <h2>Exam Details</h2>
+    <p><strong>Subject:</strong> <span id="subject"></span></p>
+    <p><strong>Room Number:</strong> <span id="room"></span></p>
+    <p><strong>Exam Timing:</strong> <span id="time"></span></p>
+    <p><strong>Start Time:</strong> <span id="start"></span></p>
+    <p><strong>End Time:</strong> <span id="end"></span></p>
+
+    <h3>Your QR Code</h3>
+    <div id="qrcode"></div>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<footer>
+© 2026 Seating Allocation System | Academic Project
+</footer>
+
+<script>
+function openLogin(){
+    document.getElementById("loginModal").style.display="flex";
+}
+
+function login(){
+    let user=document.getElementById("username").value;
+    let pass=document.getElementById("password").value;
+
+    if(user==="" || pass===""){
+        alert("Please enter Username and Password");
+        return;
+    }
+
+    document.getElementById("loginModal").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+    window.scrollTo(0,document.body.scrollHeight);
+
+    let subjects=["Mathematics","Physics","Computer Science","Chemistry"];
+    let rooms=["A101","B202","C303","D404"];
+
+    let timings=[
+        {time:"10:00 AM - 12:00 PM",start:"10:00 AM",end:"12:00 PM"},
+        {time:"2:00 PM - 4:00 PM",start:"2:00 PM",end:"4:00 PM"}
+    ];
+
+    let subject=subjects[Math.floor(Math.random()*subjects.length)];
+    let room=rooms[Math.floor(Math.random()*rooms.length)];
+    let timing=timings[Math.floor(Math.random()*timings.length)];
+    let seat=Math.floor(Math.random()*50)+1;
+
+    document.getElementById("subject").innerText=subject;
+    document.getElementById("room").innerText=room;
+    document.getElementById("time").innerText=timing.time;
+    document.getElementById("start").innerText=timing.start;
+    document.getElementById("end").innerText=timing.end;
+
+    document.getElementById("qrcode").innerHTML="";
+
+    new QRCode(document.getElementById("qrcode"),{
+        text:"Seat Number: "+seat,
+        width:150,
+        height:150
+    });
+}
+
+function logout(){
+    document.getElementById("dashboard").style.display="none";
+    document.getElementById("username").value="";
+    document.getElementById("password").value="";
+    window.scrollTo(0,0);
+}
+</script>
+
+</body>
+</html>
